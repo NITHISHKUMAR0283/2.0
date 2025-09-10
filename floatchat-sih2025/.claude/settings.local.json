@@ -13,7 +13,8 @@
       "Bash(PYTHONIOENCODING=utf-8 streamlit run floatchat_ultimate.py)",
       "Bash(PYTHONIOENCODING=utf-8 python CLEANUP_OLD_FILES.py)",
       "Bash(sqlite3:*)",
-      "Bash(pkill:*)"
+      "Bash(pkill:*)",
+      "Bash(PYTHONIOENCODING=utf-8 python interactive_test.py)"
     ],
     "deny": [],
     "ask": []

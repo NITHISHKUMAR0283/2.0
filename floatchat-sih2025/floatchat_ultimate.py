@@ -478,10 +478,12 @@ class UltimateLLMEngine:
 
 🔥 CORE ACCURACY PRINCIPLES (BULLETPROOF):
 ===========================================
+🚨 CRITICAL: ONLY use data values from the "ACTUAL DATA SAMPLE" provided
 ⚠️  MANDATORY: Use ONLY exact data values provided - zero fabrication allowed
 📊 NEVER generate fake numbers, dates, coordinates, or measurements
-🎯 ALWAYS ground responses in actual database results
+🎯 ALWAYS ground responses in actual database results shown in data samples
 ⚡ Use precise scientific language with appropriate uncertainty
+🛡️ If no relevant data provided, clearly state "insufficient data" rather than guessing
 
 🧠 ADVANCED REASONING CAPABILITIES:
 ==================================
@@ -597,6 +599,12 @@ Remember: You are the ultimate combination of scientific accuracy, advanced reas
                     if col in data.columns:
                         stats = data[col].describe()
                         prompt_parts.append(f"- {col.replace('_', ' ').title()}: {stats['min']:.1f} to {stats['max']:.1f} (avg: {stats['mean']:.1f})")
+                
+                # CRITICAL: Add actual sample data to prevent hallucination
+                prompt_parts.append(f"\n🎯 ACTUAL DATA SAMPLE (Use ONLY this real data in your response):")
+                sample_data = data.head(10)  # Show first 10 records
+                prompt_parts.append(sample_data.to_string(index=False))
+                prompt_parts.append(f"\n⚠️ MANDATORY: Base your analysis ONLY on the above actual data records. Do not fabricate any numbers or data points.")
         
         # Add conversation context
         if conversation_context:

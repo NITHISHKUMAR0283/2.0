@@ -1,0 +1,14 @@
+# Minimal requirements for FloatChat with Groq AI integration
+# Run: pip install -r requirements_groq_minimal.txt
+
+# Essential packages for AI chat functionality
+streamlit>=1.28.0
+openai>=1.0.0
+pandas>=1.3.0
+plotly>=5.15.0
+numpy>=1.21.0
+faiss-cpu>=1.7.3
+scikit-learn>=1.0.0
+
+# Optional for enhanced functionality
+# python-dotenv>=1.0.0  # For .env file support

@@ -1,0 +1,203 @@
+{
+  "timestamp": "20250908_095112",
+  "total_tests": 15,
+  "passed_tests": 15,
+  "success_rate": 100.0,
+  "results": [
+    {
+      "query": "floats near india",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "give me floats near to india",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "float near chennai",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "what is the average temperature",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "total number of profiles",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "how many floats are there",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "show floats within 50km",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "nearest floats to mumbai",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "show me temperature range",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "salinity statistics",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "temperature and salinity near india",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "floats deployed in 2016 with temperature data",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "floats near antarctica",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "temperature above 50 degrees celsius",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    },
+    {
+      "query": "total profiles from all floats near india",
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "database_facts": {
+        "result_count": 1
+      },
+      "llm_claims": {},
+      "fix_suggestions": [
+        "System appears to be working correctly"
+      ]
+    }
+  ]
+}

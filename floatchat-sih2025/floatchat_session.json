@@ -1,0 +1,86 @@
+{
+  "queries": [
+    {
+      "query": "What active ARGO floats are monitoring the Arabian Sea?",
+      "timestamp": "2025-09-11T07:32:46.327285",
+      "processing_time": 2.192788,
+      "sources_found": 15
+    },
+    {
+      "query": "what active floats are in arabian sea",
+      "timestamp": "2025-09-11T07:39:49.955695",
+      "processing_time": 2.021902,
+      "sources_found": 15
+    },
+    {
+      "query": "compare conditions between different ocean regions",
+      "timestamp": "2025-09-11T07:41:47.801568",
+      "processing_time": 2.239459,
+      "sources_found": 15
+    },
+    {
+      "query": "historical vs realtime data comparision",
+      "timestamp": "2025-09-11T07:42:32.765048",
+      "processing_time": 1.55276,
+      "sources_found": 15
+    },
+    {
+      "query": "how many profiles each float have",
+      "timestamp": "2025-09-11T07:43:58.483555",
+      "processing_time": 2.244262,
+      "sources_found": 15
+    },
+    {
+      "query": "in our database how many profiles are there for each float",
+      "timestamp": "2025-09-11T07:44:48.026364",
+      "processing_time": 1.985823,
+      "sources_found": 15
+    },
+    {
+      "query": "how many floats are in our database",
+      "timestamp": "2025-09-11T07:45:18.258976",
+      "processing_time": 3.778842,
+      "sources_found": 15
+    },
+    {
+      "query": "can you give the float_id in the database which have 8 float id overall in the current database in the local folder",
+      "timestamp": "2025-09-11T07:46:58.183305",
+      "processing_time": 2.230838,
+      "sources_found": 15
+    },
+    {
+      "query": "explain oceanographic concepts clearly",
+      "timestamp": "2025-09-11T07:49:26.196452",
+      "processing_time": 2.335282,
+      "sources_found": 15
+    },
+    {
+      "query": "what llm model are you",
+      "timestamp": "2025-09-11T07:49:44.592607",
+      "processing_time": 2.267448,
+      "sources_found": 15
+    },
+    {
+      "query": "what is the name of the database you are using",
+      "timestamp": "2025-09-11T07:50:42.140291",
+      "processing_time": 3.478523,
+      "sources_found": 15
+    },
+    {
+      "query": "hi",
+      "timestamp": "2025-09-11T08:49:44.664046",
+      "processing_time": 1.678883,
+      "sources_found": 15
+    },
+    {
+      "query": "give me float in the database",
+      "timestamp": "2025-09-11T10:34:37.632403",
+      "processing_time": 3.182042,
+      "sources_found": 15
+    }
+  ],
+  "stats": {
+    "total_queries": 13,
+    "last_session": "2025-09-11T10:34:37.637502"
+  }
+}

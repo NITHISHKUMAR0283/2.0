@@ -1,20 +1,16 @@
 {
   "permissions": {
     "allow": [
+      "Bash(PYTHONIOENCODING=utf-8 python test_interactive_fix.py)",
+      "Bash(PYTHONIOENCODING=utf-8 python check_db_schema.py)",
+      "Bash(PYTHONIOENCODING=utf-8 python quick_float_test.py)",
+      "Bash(GROQ_API_KEY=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 PYTHONIOENCODING=utf-8 python test_interactive_fix.py)",
       "Bash(python:*)",
-      "Bash(echo:*)",
-      "Bash(dir:*)",
-      "Bash(set GROQ_API_KEY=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)",
-      "Bash(find:*)",
-      "Bash(streamlit run:*)",
-      "Bash(forfiles:*)",
-      "Bash(chcp 65001)",
-      "Bash(PYTHONIOENCODING=utf-8 python RUN_FLOATCHAT_ULTIMATE.py)",
-      "Bash(PYTHONIOENCODING=utf-8 streamlit run floatchat_ultimate.py)",
-      "Bash(PYTHONIOENCODING=utf-8 python CLEANUP_OLD_FILES.py)",
-      "Bash(sqlite3:*)",
-      "Bash(pkill:*)",
-      "Bash(PYTHONIOENCODING=utf-8 python interactive_test.py)"
+      "Bash(GROQ_API_KEY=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 PYTHONIOENCODING=utf-8 python floatchat_cli.py)",
+      "Bash(GROQ_API_KEY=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 PYTHONIOENCODING=utf-8 python test_enhanced_llm.py)",
+      "Bash(GROQ_API_KEY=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 PYTHONIOENCODING=utf-8 python enhanced_rag_faiss_system.py)",
+      "Bash(GROQ_API_KEY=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 PYTHONIOENCODING=utf-8 python floatchat_complete_cli.py --info)",
+      "Bash(GROQ_API_KEY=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 PYTHONIOENCODING=utf-8 python floatchat_complete_cli.py --query \"What active ARGO floats are monitoring the Arabian Sea?\")"
     ],
     "deny": [],
     "ask": []

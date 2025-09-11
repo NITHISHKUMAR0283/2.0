@@ -346,16 +346,28 @@ class FloatChatSystem:
             self.groq_client = None
     
     def _init_groq_client(self):
-        """Initialize Groq client."""
+        """Initialize Groq client with better error handling."""
         try:
-            from openai import AsyncOpenAI
+            # Try to import the required library
+            try:
+                from openai import AsyncOpenAI
+            except ImportError as e:
+                logger.error(f"OpenAI library not installed: {e}")
+                return None
+            
+            # Validate API key
+            if not self.groq_api_key or len(self.groq_api_key) < 10:
+                logger.error("Invalid or missing Groq API key")
+                return None
             
             client = AsyncOpenAI(
                 api_key=self.groq_api_key,
-                base_url="https://api.groq.com/openai/v1"
+                base_url="https://api.groq.com/openai/v1",
+                timeout=30.0,  # Add timeout
+                max_retries=2   # Add retries
             )
             
-            logger.info("Groq client initialized")
+            logger.info("Groq client initialized successfully")
             return client
         except Exception as e:
             logger.error(f"Groq client initialization failed: {e}")
@@ -451,13 +463,53 @@ class FloatChatSystem:
                 pass
     
     async def process_ai_query(self, user_query: str, context_data: Optional[List[Dict]] = None) -> str:
-        """Process query using AI with oceanographic context."""
+        """Process query using AI with enhanced error handling and robustness."""
         if not self.groq_client:
-            return "AI functionality requires a valid Groq API key. Please set GROQ_API_KEY in your environment or Streamlit secrets."
+            return self._generate_fallback_response(user_query, context_data)
         
         try:
-            # Create context-aware prompt
+            # Create enhanced system prompt for all query categories
             system_prompt = """You are FloatChat, an expert AI assistant specializing in oceanographic data analysis. You have access to ARGO float data from the Indian Ocean containing temperature, salinity, pressure, and depth measurements.
+
+🎯 QUERY CATEGORY HANDLING:
+============================
+
+1. BASIC DATA RETRIEVAL:
+   - "List all available float IDs" → List float IDs from data
+   - "Show deployment dates" → Show actual deployment dates
+   - "WMO IDs" → Show WMO numbers from data
+   - "First 10 profiles" → Show profile data
+
+2. FILTERING & CONDITIONAL:
+   - "Profiles for float ID X" → Filter by specific float
+   - "Floats deployed after date" → Use deployment_date field
+   - "Temperature above 25°C" → Filter temperature data
+   - "Profile at coordinates" → Use lat/lon data
+
+3. AGGREGATION & GROUPING:
+   - "How many floats" → Count distinct float_id
+   - "Profile count per float" → GROUP BY float_id COUNT profiles
+   - "Average temperature" → Use AVG(temperature)
+   - "Float with most profiles" → ORDER BY count DESC
+
+4. GEOSPATIAL & TIME-BASED:
+   - "Floats near equator" → Filter by latitude range
+   - "Profiles in March 2023" → Filter by profile_date
+   - "Last seen date for float" → MAX(profile_date)
+   - "Bounding box search" → lat/lon BETWEEN queries
+
+5. COMPLEX & MULTI-STEP:
+   - "Average temp for float in May" → Multiple conditions
+   - "Salinity > 35 floats" → Subquery with aggregation
+   - "Deployment date + profile count" → JOIN multiple tables
+
+6. EDGE CASES & AMBIGUOUS:
+   - "Weather" → "I can only analyze ocean data, not weather"
+   - "Tell me about floats" → Ask for specific information
+   - "Delete data" → "I cannot modify or delete data"
+   - "Hello" → Friendly response about available data
+
+🔥 CORE ACCURACY PRINCIPLES:
 
 🔥 CORE ACCURACY PRINCIPLES:
 ============================
@@ -632,22 +684,29 @@ Your expertise covers oceanographic data analysis, ARGO float operations, and sc
             else:
                 user_prompt += "\nNo data found in database. State 'I found 0 floats in the database' and do not fabricate any data."
             
-            # Make API call
-            response = await self.groq_client.chat.completions.create(
-                model="llama-3.1-8b-instant",
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
-                ],
-                max_tokens=1000,
-                temperature=0.1
-            )
-            
-            return response.choices[0].message.content
+            # Make API call with enhanced error handling
+            try:
+                response = await self.groq_client.chat.completions.create(
+                    model="llama-3.1-8b-instant",
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt}
+                    ],
+                    max_tokens=1500,  # Increased for better responses
+                    temperature=0.1,
+                    timeout=20.0  # Add timeout
+                )
+                
+                return response.choices[0].message.content
+                
+            except Exception as api_error:
+                logger.error(f"Groq API call failed: {api_error}")
+                # Return fallback response instead of error
+                return self._generate_fallback_response(user_query, context_data)
             
         except Exception as e:
             logger.error(f"AI query processing failed: {e}")
-            return f"I encountered an error processing your query: {str(e)}"
+            return self._generate_fallback_response(user_query, context_data)
     
     def extract_location_from_query(self, query: str) -> tuple:
         """Extract location information from query and return (lat, lon, radius)."""
@@ -713,6 +772,58 @@ Your expertise covers oceanographic data analysis, ARGO float operations, and sc
         
         return sql, []
 
+    def _generate_fallback_response(self, query: str, context_data: Optional[List[Dict]] = None) -> str:
+        """Generate intelligent fallback response when AI is unavailable."""
+        query_lower = query.lower()
+        
+        # Handle different query categories with rule-based responses
+        if any(word in query_lower for word in ['hello', 'hi', 'hey']):
+            return "Hello! I'm FloatChat, your oceanographic data assistant. I can help you analyze ARGO float data from the Indian Ocean. Ask me about temperature, salinity, depth measurements, or float locations!"
+        
+        if any(word in query_lower for word in ['count', 'how many', 'total']):
+            if context_data and len(context_data) > 0:
+                if 'total_floats' in context_data[0]:
+                    return f"The database contains {context_data[0]['total_floats']} ARGO floats."
+                elif 'total_profiles' in context_data[0]:
+                    return f"The database contains {context_data[0]['total_profiles']} profiles."
+                elif 'total_measurements' in context_data[0]:
+                    return f"The database contains {context_data[0]['total_measurements']:,} measurements."
+                else:
+                    return f"I found {len(context_data)} records in the database for your query."
+        
+        if any(word in query_lower for word in ['float id', 'list floats', 'show floats']):
+            if context_data and len(context_data) > 0:
+                float_ids = [str(record.get('float_id', 'N/A')) for record in context_data[:10]]
+                return f"Here are the available float IDs: {', '.join(float_ids)}. Total found: {len(context_data)} floats."
+        
+        if any(word in query_lower for word in ['temperature', 'temp']):
+            if context_data and len(context_data) > 0:
+                temps = [record.get('avg_temp') or record.get('temperature') for record in context_data[:5] if record.get('avg_temp') or record.get('temperature')]
+                if temps:
+                    avg_temp = sum(temps) / len(temps)
+                    return f"Temperature data found: Average {avg_temp:.1f}°C from {len(context_data)} records."
+        
+        if any(word in query_lower for word in ['salinity', 'salt']):
+            if context_data and len(context_data) > 0:
+                sals = [record.get('avg_salinity') or record.get('salinity') for record in context_data[:5] if record.get('avg_salinity') or record.get('salinity')]
+                if sals:
+                    avg_sal = sum(sals) / len(sals)
+                    return f"Salinity data found: Average {avg_sal:.1f} PSU from {len(context_data)} records."
+        
+        if any(word in query_lower for word in ['near', 'location', 'where']):
+            if context_data and len(context_data) > 0:
+                locations = [(r.get('latitude') or r.get('deployment_latitude'), r.get('longitude') or r.get('deployment_longitude')) for r in context_data[:3]]
+                locations = [(lat, lon) for lat, lon in locations if lat and lon]
+                if locations:
+                    loc_str = ', '.join([f"({lat:.1f}°, {lon:.1f}°)" for lat, lon in locations])
+                    return f"Found {len(context_data)} floats at locations including: {loc_str}"
+        
+        # Default response based on data availability
+        if context_data and len(context_data) > 0:
+            return f"I found {len(context_data)} records in the database. The data includes {', '.join(context_data[0].keys())} fields. AI analysis is temporarily unavailable, but you can explore the data using the visualization tools."
+        else:
+            return "No data found for your query. Please try different search terms or check data availability. AI analysis is temporarily unavailable, but basic database queries are working."
+    
     def parse_natural_language_query(self, query: str) -> tuple:
         """Enhanced natural language query parser with more patterns."""
         query_lower = query.lower()
@@ -856,35 +967,50 @@ Your expertise covers oceanographic data analysis, ARGO float operations, and sc
                 """
                 return sql, []
         
-        # COUNT/STATISTICS QUERIES (Enhanced)
+        # ENHANCED COUNT/STATISTICS QUERIES - Handle all 6 categories
         elif any(count_word in query_lower for count_word in ['count', 'how many', 'total', 'number of']):
             if any(meas_word in query_lower for meas_word in ['measurements', 'data points', 'records']):
                 sql = "SELECT COUNT(*) as total_measurements FROM measurements"
                 return sql, []
             elif any(profile_word in query_lower for profile_word in ['profiles', 'casts', 'deployments']):
-                # Check if asking for profiles per float (for each float)
-                if any(each_word in query_lower for each_word in ['for each', 'per float', 'each float', 'by float']):
-                    # Return profile count for all floats
+                # Enhanced profile count handling
+                if any(each_word in query_lower for each_word in ['for each', 'per float', 'each float', 'by float', 'profile count for each float']):
+                    # Return profile count for ALL floats (Category 3: Aggregation)
                     sql = """
-                    SELECT f.float_id, COUNT(p.profile_id) as profile_count
+                    SELECT f.float_id, f.wmo_number, COUNT(p.profile_id) as profile_count,
+                           f.deployment_date, f.current_status
                     FROM floats f 
                     LEFT JOIN profiles p ON f.float_id = p.float_id
-                    GROUP BY f.float_id
-                    ORDER BY f.float_id
+                    GROUP BY f.float_id, f.wmo_number, f.deployment_date, f.current_status
+                    ORDER BY profile_count DESC, f.float_id
                     """
                     return sql, []
                 # Check if asking for profiles of a specific float
                 elif any(specific_word in query_lower for specific_word in ['1st', 'first', 'for float', 'available for', 'of float']):
-                    # For first float or specific float, return profile count per float
-                    sql = """
-                    SELECT f.float_id, COUNT(p.profile_id) as profile_count
-                    FROM floats f 
-                    LEFT JOIN profiles p ON f.float_id = p.float_id
-                    GROUP BY f.float_id
-                    ORDER BY f.deployment_date DESC
-                    LIMIT 1
-                    """
-                    return sql, []
+                    # Extract float ID if mentioned
+                    import re
+                    float_match = re.search(r'float\s+(\d+)', query_lower)
+                    if float_match:
+                        float_id = float_match.group(1)
+                        sql = """
+                        SELECT f.float_id, COUNT(p.profile_id) as profile_count
+                        FROM floats f 
+                        LEFT JOIN profiles p ON f.float_id = p.float_id
+                        WHERE f.float_id = ?
+                        GROUP BY f.float_id
+                        """
+                        return sql, [float_id]
+                    else:
+                        # First float by deployment date
+                        sql = """
+                        SELECT f.float_id, COUNT(p.profile_id) as profile_count
+                        FROM floats f 
+                        LEFT JOIN profiles p ON f.float_id = p.float_id
+                        GROUP BY f.float_id
+                        ORDER BY f.deployment_date DESC
+                        LIMIT 1
+                        """
+                        return sql, []
                 else:
                     sql = "SELECT COUNT(*) as total_profiles FROM profiles"
                     return sql, []
@@ -996,19 +1122,57 @@ Your expertise covers oceanographic data analysis, ARGO float operations, and sc
             """
             return sql, []
         
-        # DEFAULT QUERY (Enhanced)
-        else:
+        # EDGE CASE HANDLING (Category 6)
+        elif any(edge_word in query_lower for edge_word in ['weather', 'climate change', 'delete', 'drop', 'remove']):
+            # Return empty result for inappropriate queries
+            sql = "SELECT 'Invalid query type' as message"
+            return sql, []
+        
+        elif any(greeting in query_lower for greeting in ['hello', 'hi', 'hey', 'what can you do']):
+            # Return system capabilities info
             sql = """
-            SELECT m.depth, m.temperature, m.salinity, p.profile_date, 
-                   p.latitude, p.longitude, f.float_id
-            FROM measurements m
-            JOIN profiles p ON m.profile_id = p.profile_id
-            JOIN floats f ON p.float_id = f.float_id
-            WHERE m.temperature IS NOT NULL
-            ORDER BY p.profile_date DESC
-            LIMIT 500
+            SELECT 'I can analyze ARGO float data including temperature, salinity, depth measurements, and float locations. Try asking about specific floats, measurements, or locations!' as message
             """
             return sql, []
+        
+        # CONVERSATIONAL QUERIES (Category 6)
+        elif any(conv_word in query_lower for conv_word in ['tell me about floats', 'what is argo', 'explain']):
+            sql = """
+            SELECT 'ARGO floats are autonomous profiling instruments that measure temperature, salinity, and pressure in the ocean. Ask me for specific data!' as message
+            """
+            return sql, []
+        
+        # DEFAULT QUERY - Enhanced for better data discovery
+        else:
+            # Try to determine what kind of data they want based on keywords
+            if any(word in query_lower for word in ['id', 'list', 'show', 'display']):
+                # Show float summary
+                sql = """
+                SELECT DISTINCT f.float_id, f.wmo_number, f.deployment_date, 
+                       f.deployment_latitude, f.deployment_longitude, 
+                       f.current_status, COUNT(p.profile_id) as profile_count,
+                       AVG(m.temperature) as avg_temp, AVG(m.salinity) as avg_salinity
+                FROM floats f 
+                LEFT JOIN profiles p ON f.float_id = p.float_id
+                LEFT JOIN measurements m ON p.profile_id = m.profile_id
+                GROUP BY f.float_id, f.wmo_number, f.deployment_date, f.deployment_latitude, f.deployment_longitude, f.current_status
+                ORDER BY f.deployment_date DESC
+                LIMIT 20
+                """
+                return sql, []
+            else:
+                # General measurement data
+                sql = """
+                SELECT m.depth, m.temperature, m.salinity, p.profile_date, 
+                       p.latitude, p.longitude, f.float_id
+                FROM measurements m
+                JOIN profiles p ON m.profile_id = p.profile_id
+                JOIN floats f ON p.float_id = f.float_id
+                WHERE m.temperature IS NOT NULL
+                ORDER BY p.profile_date DESC
+                LIMIT 500
+                """
+                return sql, []
     
     def create_visualization(self, data: List[Dict], viz_type: str) -> go.Figure:
         """Create visualizations from data."""

@@ -338,67 +338,103 @@ class UltimateQueryProcessor:
         """Advanced NL2SQL with context awareness"""
         query_lower = query.lower()
         
-        # Enhanced SQL generation with context
-        base_columns = ['measurement_id', 'depth', 'temperature', 'salinity', 'pressure']
-        where_conditions = []
-        
-        # Column selection based on query
-        if any(word in query_lower for word in ['temperature', 'temp']):
-            if 'temperature' not in base_columns:
-                base_columns.append('temperature')
-        if any(word in query_lower for word in ['salinity', 'salt']):
-            if 'salinity' not in base_columns:
-                base_columns.append('salinity')
-        
-        # Advanced depth filtering
-        if 'below' in query_lower:
-            numbers = re.findall(r'\d+', query)
-            if numbers:
-                where_conditions.append(f"depth > {numbers[0]}")
-        if 'above' in query_lower:
-            numbers = re.findall(r'\d+', query)
-            if numbers:
-                where_conditions.append(f"depth < {numbers[0]}")
-        if 'between' in query_lower:
-            numbers = re.findall(r'\d+', query)
-            if len(numbers) >= 2:
-                where_conditions.append(f"depth BETWEEN {numbers[0]} AND {numbers[1]}")
-        
-        # Temperature filtering
-        temp_patterns = ['temperature >', 'temp >', 'warmer than', 'hotter than']
-        for pattern in temp_patterns:
-            if pattern in query_lower:
-                numbers = re.findall(r'\d+\.?\d*', query)
-                if numbers:
-                    where_conditions.append(f"temperature > {numbers[0]}")
-        
-        # Salinity filtering  
-        if 'high salinity' in query_lower:
-            where_conditions.append("salinity > 35.0")
-        if 'low salinity' in query_lower:
-            where_conditions.append("salinity < 34.0")
-        
-        # Build SQL
-        sql = f"SELECT {', '.join(base_columns)} FROM measurements"
-        
-        if where_conditions:
-            sql += " WHERE " + " AND ".join(where_conditions)
-        
-        # Always add quality filter
-        quality_condition = "temperature IS NOT NULL AND salinity IS NOT NULL"
-        if "WHERE" in sql:
-            sql += f" AND {quality_condition}"
+        # First, determine which table to query based on the request
+        if any(word in query_lower for word in ['float id', 'float_id', 'floats', 'float number', 'wmo number']):
+            # Query the floats table
+            base_columns = ['float_id', 'wmo_number', 'program_name', 'current_status', 'total_profiles']
+            table_name = 'floats'
+            where_conditions = []
+            
+            # Filter by status if mentioned
+            if 'active' in query_lower:
+                where_conditions.append("current_status = 'ACTIVE'")
+            elif 'dead' in query_lower:
+                where_conditions.append("current_status = 'DEAD'")
+            elif 'inactive' in query_lower:
+                where_conditions.append("current_status = 'INACTIVE'")
+            
+            # Build SQL for floats table
+            sql = f"SELECT {', '.join(base_columns)} FROM {table_name}"
+            if where_conditions:
+                sql += " WHERE " + " AND ".join(where_conditions)
+            
+            # Limit results
+            if 'all' not in query_lower:
+                sql += " LIMIT 20"  # Show fewer floats as they are summary data
+                
+        elif any(word in query_lower for word in ['profile', 'cycle']):
+            # Query the profiles table
+            base_columns = ['profile_id', 'float_id', 'cycle_number', 'profile_date', 'latitude', 'longitude']
+            table_name = 'profiles'
+            where_conditions = []
+            
+            sql = f"SELECT {', '.join(base_columns)} FROM {table_name}"
+            if where_conditions:
+                sql += " WHERE " + " AND ".join(where_conditions)
+            sql += " LIMIT 50"
+            
         else:
-            sql += f" WHERE {quality_condition}"
-        
-        # Intelligent limiting based on query type
-        if 'all' not in query_lower:
-            if any(word in query_lower for word in ['sample', 'few', 'some']):
-                sql += " LIMIT 100"
-            elif any(word in query_lower for word in ['plot', 'chart', 'visualize']):
-                sql += " LIMIT 1000"
+            # Default: Query measurements table (existing logic)
+            base_columns = ['measurement_id', 'depth', 'temperature', 'salinity', 'pressure']
+            where_conditions = []
+            
+            # Column selection based on query
+            if any(word in query_lower for word in ['temperature', 'temp']):
+                if 'temperature' not in base_columns:
+                    base_columns.append('temperature')
+            if any(word in query_lower for word in ['salinity', 'salt']):
+                if 'salinity' not in base_columns:
+                    base_columns.append('salinity')
+            
+            # Advanced depth filtering
+            if 'below' in query_lower:
+                numbers = re.findall(r'\d+', query)
+                if numbers:
+                    where_conditions.append(f"depth > {numbers[0]}")
+            if 'above' in query_lower:
+                numbers = re.findall(r'\d+', query)
+                if numbers:
+                    where_conditions.append(f"depth < {numbers[0]}")
+            if 'between' in query_lower:
+                numbers = re.findall(r'\d+', query)
+                if len(numbers) >= 2:
+                    where_conditions.append(f"depth BETWEEN {numbers[0]} AND {numbers[1]}")
+            
+            # Temperature filtering
+            temp_patterns = ['temperature >', 'temp >', 'warmer than', 'hotter than']
+            for pattern in temp_patterns:
+                if pattern in query_lower:
+                    numbers = re.findall(r'\d+\.?\d*', query)
+                    if numbers:
+                        where_conditions.append(f"temperature > {numbers[0]}")
+            
+            # Salinity filtering  
+            if 'high salinity' in query_lower:
+                where_conditions.append("salinity > 35.0")
+            if 'low salinity' in query_lower:
+                where_conditions.append("salinity < 34.0")
+            
+            # Build SQL
+            sql = f"SELECT {', '.join(base_columns)} FROM measurements"
+            
+            if where_conditions:
+                sql += " WHERE " + " AND ".join(where_conditions)
+            
+            # Always add quality filter for measurements
+            quality_condition = "temperature IS NOT NULL AND salinity IS NOT NULL"
+            if "WHERE" in sql:
+                sql += f" AND {quality_condition}"
             else:
-                sql += " LIMIT 500"
+                sql += f" WHERE {quality_condition}"
+            
+            # Intelligent limiting based on query type
+            if 'all' not in query_lower:
+                if any(word in query_lower for word in ['sample', 'few', 'some']):
+                    sql += " LIMIT 100"
+                elif any(word in query_lower for word in ['plot', 'chart', 'visualize']):
+                    sql += " LIMIT 1000"
+                else:
+                    sql += " LIMIT 500"
         
         return sql
     
